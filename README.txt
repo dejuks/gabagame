@@ -1,6 +1,6 @@
 PLAYACRE
 
-A website with 35 original browser games, each on its own page.
+A website with 51 original browser games, each on its own page.
 The finished site is in this folder. Open index.html, or upload everything except source/ to a web host.
 The files used to build the site are in source/.
 
@@ -14,12 +14,12 @@ The AdSense code is in the header of every page. ads.txt names the same account.
 ads.txt must be reachable at the top of your main domain, for example https://yourdomain.com/ads.txt.
 
 ADS BETWEEN ROUNDS
-All 35 games are ready for Google's H5 Games Ads. They are switched off with h5Ads: 'off'.
+All 51 games are ready for Google's H5 Games Ads. They are switched off with h5Ads: 'off'.
 After Google approves H5 Games Ads for the account, set h5Ads: 'on', build again and upload.
 h5Ads: 'test' shows Google's sample ads. Do not leave a public site on 'test'.
 
 WHERE THINGS ARE
-Game text:  source/content.mjs (games 1 to 10), content2.mjs (11 to 20), content3.mjs (21 to 35 and the game categories)
-Artwork:    source/art.mjs, art2.mjs, art3.mjs
+Game text:  source/content.mjs (games 1 to 10), content2.mjs (11 to 20), content3.mjs (21 to 35 and most game categories), content4.mjs (36 to 51)
+Artwork:    source/art.mjs, art2.mjs, art3.mjs, art4.mjs
 Games:      source/src/js/
 Design:     source/src/css/site.css

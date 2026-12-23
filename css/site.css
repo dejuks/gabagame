@@ -135,3 +135,6 @@ footer .wrap{grid-template-columns:1.1fr 2.6fr .7fr}footer ul{columns:3}@media(m
 .pads:has(:nth-child(6)){flex-wrap:wrap}.pads:has(:nth-child(6)) button{flex:1 0 22%;min-height:56px}
 .stats:has(>:nth-child(5)) div{flex-basis:28%}
 #all{grid-auto-flow:dense}
+/* the snow fair, a daytime version of the market header and scroll */
+.fair{background:#23528f}.fair header{color:#fff}.fair>svg{-webkit-mask-image:none;mask-image:none}
+.snow{pointer-events:none;opacity:.85}@media(prefers-reduced-motion:no-preference){.snow{animation:snow 26s linear infinite}.s2{animation-duration:17s}}@keyframes snow{to{transform:translateY(900px)}}
