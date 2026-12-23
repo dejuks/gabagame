@@ -1,16 +1,23 @@
-// Builds the finished website into dist/. Needs only Node 18 or newer: node build.mjs
+// Builds the finished website into dist/. Needs only Node 20.11 or newer: node build.mjs
 import fs from 'node:fs'; import path from 'node:path';
-import cfg from './site.config.mjs'; import { games as first } from './content.mjs'; import { games2 } from './content2.mjs'; import { art as art1, hero } from './art.mjs'; import { art2, bay } from './art2.mjs';
-const games = [...first, ...games2], art = { ...art1, ...art2 };
+import cfg from './site.config.mjs'; import { games as first } from './content.mjs'; import { games2 } from './content2.mjs'; import { games3, KINDS, cats } from './content3.mjs'; import { art as art1, hero } from './art.mjs'; import { art2, bay } from './art2.mjs'; import { art3, market } from './art3.mjs';
+const games = [...first, ...games2, ...games3], art = { ...art1, ...art2, ...art3 };
 const here = import.meta.dirname, preview = process.argv.includes('--preview'), out = path.join(here, preview ? 'preview' : 'dist');
 fs.rmSync(out, { recursive: true, force: true }); for (const d of ['css', 'js', 'fonts', 'art']) fs.mkdirSync(path.join(out, d), { recursive: true });
 for (const d of ['css', 'js', 'fonts']) for (const f of fs.readdirSync(path.join(here, 'src', d))) fs.copyFileSync(path.join(here, 'src', d, f), path.join(out, d, f));
 for (const [k, v] of Object.entries(art)) fs.writeFileSync(path.join(out, 'art', k + '.svg'), v);
+// The AdSense tag. Game pages also get Google's H5 Games Ads settings once cfg.h5Ads is 'on' or 'test'.
+const h5 = !preview && cfg.adsenseClient && /^(on|test)$/.test(cfg.h5Ads);
+function adTag(game) {
+  if (!cfg.adsenseClient || preview) return '';
+  const play = h5 && game, attrs = play ? ` data-ad-frequency-hint="120s"${cfg.h5Ads === 'test' ? ' data-adbreak-test="on"' : ''}` : '';
+  return `\n<script async${attrs} src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>${play ? '\n<script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function(o) { adsbygoogle.push(o); }</script>' : ''}`;
+}
 const N = cfg.name, base = cfg.url.replace(/\/$/, ''), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const mark = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ffc93c"/><circle cx="27" cy="13" r="6" fill="#e63b23"/><path d="M0 26q12-10 22-3t18-3v9a11 11 0 0 1-11 11H11A11 11 0 0 1 0 29z" fill="#2f7a3a"/></svg>';
 const icon = mark.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); fs.writeFileSync(path.join(out, 'favicon.svg'), icon);
 const pages = [['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy'], ['terms', 'Terms']];
-const poster = g => `<li${g.wide ? ' class="wide"' : ''}><a class="poster" href="${g.slug}.html" style="--g:${g.c.g};--gi:${g.c.gi}"><img src="art/${g.slug}.svg" alt="" width="400" height="300" loading="lazy"><div><h3>${g.name}</h3><p>${g.line}</p></div></a></li>`;
+const poster = g => `<li${g.wide ? ' class="wide"' : ''} data-cats="${cats[g.slug]}"><a class="poster" href="${g.slug}.html" style="--g:${g.c.g};--gi:${g.c.gi}"><img src="art/${g.slug}.svg" alt="" width="400" height="300" loading="lazy"><div><h3>${g.name}</h3><p>${g.line}</p></div></a></li>`;
 const link = (s, t, here) => `<a href="${s}.html"${s === here ? ' aria-current="page"' : ''}>${t}</a>`;
 function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {}) {
   const u = base && `${base}/${slug === 'index' ? '' : slug + '.html'}`;
@@ -19,7 +26,7 @@ function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {})
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>${preview ? `\n<meta name="claude:search" content="${esc(desc)} Part of ${N}, a colorful illustrated website with twenty original browser games, each on its own page.">` : ''}
+<title>${esc(title)}</title>${preview ? `\n<meta name="claude:search" content="${esc(desc)} Part of ${N}, a colorful illustrated website with thirty-five original browser games, each on its own page.">` : ''}
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#2b1238">${noindex ? '\n<meta name="robots" content="noindex">' : ''}${u && !noindex ? `\n<link rel="canonical" href="${u}">\n<meta property="og:url" content="${u}">` : ''}
 <meta property="og:title" content="${esc(title)}">
@@ -27,16 +34,16 @@ function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {})
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">${cfg.adsenseClient && !noindex ? `\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ''}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+<link rel="stylesheet" href="css/site.css">${adTag(game)}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head>
-<body${game ? ` data-game="${game.slug}" style="--g:${game.c.g};--gi:${game.c.gi};--gp:${game.c.gp};--gl:${game.c.gl};--ga:${game.c.ga};--gt:${game.c.gt};--gv:${game.c.gv}"` : ''}>
+<body${game ? ` data-game="${game.slug}"${h5 ? ' data-ads' : ''} style="--g:${game.c.g};--gi:${game.c.gi};--gp:${game.c.gp};--gl:${game.c.gl};--ga:${game.c.ga};--gt:${game.c.gt};--gv:${game.c.gv}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="top"><div class="wrap"><a class="logo" href="index.html">${mark}${N}</a><nav aria-label="Main">${link('about', 'About', slug)}${link('contact', 'Contact', slug)}</nav><button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">All games</button></div>
 <div id="menu" hidden><ul>${games.map(g => `<li><a href="${g.slug}.html"><img src="art/${g.slug}.svg" alt="" width="58" height="44" loading="lazy">${g.name}</a></li>`).join('')}</ul><ul class="pages"><li><a href="index.html">Home</a></li>${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></div></div>
 <main id="main">
 ${body}
 </main>
-<footer><div class="wrap"><div><a class="logo" href="index.html">${mark}${N}</a><p>Twenty free games that run in your browser. No download and no account.</p></div>
+<footer><div class="wrap"><div><a class="logo" href="index.html">${mark}${N}</a><p>Thirty-five free games that run in your browser. No download and no account.</p></div>
 <nav aria-label="Games"><ul>${games.map(g => `<li>${link(g.slug, g.name, slug)}</li>`).join('')}</ul></nav>
 <nav aria-label="Site"><ul class="one">${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></nav></div></footer>
 <script src="js/menu.js"></script>${scripts}
@@ -46,21 +53,21 @@ ${body}
 }
 const byS = Object.fromEntries(games.map(g => [g.slug, g])), a = s => `<a href="${s}.html">${byS[s].name}</a>`;
 
-page('index', `${N}: 20 free browser games to play online`, 'Play twenty free browser games: match three, sudoku, solitaire, snake, bubble shooter, brick breaker, block puzzle and more. No download, no sign-up, on phone or computer.', `
-<section class="hero"><header><h1>Twenty free games to play in your browser</h1><p>Puzzles, cards, words and quick reflex games. Pick a place on the island and start.</p><a class="go" href="#games">See all the games</a></header>${hero}</section>
-<section class="band" id="games"><div class="wrap"><h2>Choose a game</h2><ul class="posters">${first.map(poster).join('')}</ul></div></section>
-<section class="hero bay" id="new-games"><header><h2>Ten new games across the bay</h2><p>Merging planets, a jumping frog, a lot full of cars and more.</p></header>${bay}</section>
-<section class="band"><div class="wrap"><h2>The new arrivals</h2><ul class="posters">${games2.map(poster).join('')}</ul></div></section>
+page('index', `${N}: 35 free browser games to play online`, 'Play 35 free browser games: racing, shooting, sports, puzzles, platform, idle, dress up, sudoku, solitaire and more. No download, no sign-up, on phone or computer.', `
+<section class="hero"><header><h1>Thirty-five free games to play in your browser</h1><p>Racing, puzzles, cards, words and quick reflex games. Pick a place on the island and start.</p><a class="go" href="#games">See all the games</a></header>${hero}</section>
+<section class="hero market" id="new-games"><header><h2>Fifteen new games at the night market</h2><p>A rally, a dojo, a pancake boat and a lot of jellyfish.</p></header>${market(games3)}</section>
+<section class="band" id="games"><div class="wrap"><h2>Choose a game</h2><div class="kinds" role="group" aria-label="Show games by kind" hidden><button type="button" data-kind="" aria-pressed="true">All 35</button>${KINDS.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="false">${t}</button>`).join('')}</div><p id="shown" class="shown" aria-live="polite"></p><ul class="posters" id="all">${[...games3, ...first, ...games2].map(poster).join('')}</ul></div></section>
+<section class="hero bay"><header><h2>More games across the bay</h2><p>Merging planets, a jumping frog, a lot full of cars and more.</p></header>${bay}</section>
 <section class="band teal"><div class="wrap"><h2>How long have you got?</h2><ul class="time">
-<li><b>A few minutes</b><p>${a('sky-stacker')} and ${a('puffin-pass')} take one button and about two minutes. ${a('neon-serpent')}, ${a('dune-dasher')} and ${a('lily-leap')} are just as quick, and ${a('word-lantern')} fits into a coffee queue.</p></li>
-<li><b>A proper break</b><p>Try a level or two of ${a('color-pour-lab')} or ${a('tile-harbor')}, untangle a lot in ${a('parking-pickle')}, clear a screen in ${a('bubble-lagoon')} or ${a('cookie-crumble')}, or challenge someone nearby to ${a('totem-four')}.</p></li>
-<li><b>A slow evening</b><p>Settle into a hard grid in ${a('sudoku-sprout')}, play a hand or three of ${a('solitaire-meadow')}, clear a large hive in ${a('bee-careful')}, or see how long you can keep ${a('block-burrow')} from filling up.</p></li></ul></div></section>
+<li><b>A few minutes</b><p>${a('sky-stacker')} and ${a('puffin-pass')} take one button and about two minutes. Drive a trip in ${a('egg-hill-express')} or play one shootout in ${a('croc-keeper')}. ${a('neon-serpent')}, ${a('dune-dasher')} and ${a('lily-leap')} are just as quick, and ${a('word-lantern')} fits into a coffee queue.</p></li>
+<li><b>A proper break</b><p>Try a level or two of ${a('color-pour-lab')} or ${a('tile-harbor')}, untangle a lot in ${a('parking-pickle')}, clear a screen in ${a('bubble-lagoon')} or ${a('cookie-crumble')}, or challenge someone nearby to ${a('totem-four')} or ${a('penguin-puck')}.</p></li>
+<li><b>A slow evening</b><p>Settle into a hard grid in ${a('sudoku-sprout')}, play a hand or three of ${a('solitaire-meadow')}, clear a large hive in ${a('bee-careful')}, hold twenty waves in ${a('garden-garrison')}, or see how long you can keep ${a('block-burrow')} from filling up.</p></li></ul></div></section>
 <section class="band"><div class="wrap"><h2>Good to know before you play</h2><div class="two">
 <div><h3>Nothing to install</h3><p>Every game is a web page. It opens on phones, tablets and computers with a current browser, and works with touch, mouse or keyboard.</p></div>
 <div><h3>Your progress stays with you</h3><p>Best scores, levels and unfinished games are kept in your own browser. There is no account, so clearing your browser data also clears your scores.</p></div>
 <div><h3>Made to be readable</h3><p>Bubbles, liquids and tiles carry symbols as well as colors. Moving effects are reduced if your device asks for less motion.</p></div>
 <div><h3>A guide for every game</h3><p>Under each game you will find the full rules, how scoring works, four practical tips and answers to common questions.</p></div></div></div></section>`,
-{ ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: N, ...(base && { url: base + '/' }) } });
+{ scripts: '\n<script src="js/kinds.js"></script>', ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: N, ...(base && { url: base + '/' }) } });
 
 for (const g of games) {
   const more = games.slice(games.indexOf(g) + 1).concat(games).filter(x => x !== g).slice(0, 4);
@@ -85,11 +92,11 @@ for (const g of games) {
 
 const sheet = (slug, title, desc, lead, body, o) => page(slug, `${title} | ${N}`, desc, `<section class="titleband"><h1>${title}</h1><p>${lead}</p></section><section class="band"><div class="sheet">${body}</div></section>`, o);
 const mail = cfg.email ? `<p><a class="mail" href="mailto:${cfg.email}">${cfg.email}</a></p>` : '<p><span class="mail">Contact address to be added before launch</span></p>';
-sheet('about', `About ${N}`, `${N} is a small independent website with twenty original browser games, each with its own rules, tips and guide.`, 'A small independent site with twenty games, all made for it.', `
-<h2>What this site is</h2><p>${N} is a collection of twenty browser games. We wrote the code, drew the artwork and made the sounds for this site. None of the games are embedded from anywhere else.</p>
-<p>The kinds of game are familiar: sudoku, solitaire, snake, sorting, matching. We chose them because they are easy to start and hard to finish with. Then we gave each one its own setting, from an orchard to a harbor.</p>
+sheet('about', `About ${N}`, `${N} is a small independent website with thirty-five original browser games, each with its own rules, tips and guide.`, 'A small independent site with thirty-five games, all made for it.', `
+<h2>What this site is</h2><p>${N} is a collection of thirty-five browser games. We wrote the code, drew the artwork and made the sounds for this site. None of the games are embedded from anywhere else.</p>
+<p>The kinds of game are familiar: sudoku, solitaire, snake, racing, platform jumping, tower defense. We chose them because they are easy to start and hard to finish with. Then we gave each one its own setting, from an orchard to a harbor.</p>
 <h2>How we make the games</h2><ul><li><b>Fair puzzles.</b> Each sudoku has exactly one solution. Each pouring level is solved by the computer before you see it, and each tile stack and parking lot is built so it can be cleared.</li><li><b>Quick to start.</b> The game is at the top of its page, with no sign-up in front of it.</li><li><b>Comfortable to play.</b> Games work with touch, mouse and keyboard where the game allows it. Colors are backed up with symbols.</li><li><b>Clear explanations.</b> Every page has the full rules, how the scoring works and tips you can use in your next game.</li></ul>
-<h2>How the site pays for itself</h2><p>The games are free. We plan to cover the running costs with advertising. Ads will be labeled and kept away from the game controls. The <a href="privacy.html">privacy policy</a> explains what that means for your data.</p>
+<h2>How the site pays for itself</h2><p>The games are free. We plan to cover the running costs with advertising. Ads will be labeled and kept away from the game controls.${h5 ? ' Some games also show a full-screen ad between rounds, and a few offer an extra if you choose to watch one.' : ''} The <a href="privacy.html">privacy policy</a> explains what that means for your data.</p>
 <h2>Tell us what you think</h2><p>If something is broken or a rule is unclear, please <a href="contact.html">get in touch</a>.</p>`);
 sheet('contact', 'Contact us', `How to contact ${N} about a bug, a question about a game, privacy or advertising.`, 'Questions, bug reports and ideas are all welcome.', `
 <h2>Email</h2>${mail}
@@ -102,7 +109,7 @@ sheet('privacy', 'Privacy policy', `What ${N} stores in your browser, how advert
 <h2>Server logs</h2><p>Like most websites, our hosting provider may record basic technical details of each visit, such as IP address, browser type, the page requested and the time. This is used to keep the site running and secure.</p>
 <h2>Advertising and cookies</h2><p>We use, or plan to use, Google AdSense to show ads. When ads are shown:</p><ul><li>Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li><li>Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and other sites on the internet.</li><li>You can opt out of personalized advertising in <a href="https://www.google.com/settings/ads">Google Ads Settings</a>.</li><li>You can also opt out of some third-party vendors’ use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/">aboutads.info</a>.</li></ul><p>Other ad vendors and networks may serve ads here through Google. They may use cookies, web beacons, IP addresses or similar identifiers to deliver and measure ads. You can read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</p>
 <h2>Visitors in the EEA, the UK and Switzerland</h2><p>Where the law requires it, you will be asked for consent before advertising cookies are used, and you can change your choice later. Depending on where you live, you may have the right to ask for access to your personal data, or for it to be corrected or deleted.</p>
-<h2>Children</h2><p>The site is meant for a general audience. It is not directed at children under 13, and we do not knowingly collect personal information from them.</p>
+<h2>Children</h2><p>The site is meant for a general audience. A few games, such as the coloring book and the math game, also suit families, and we suggest that younger children play them together with a parent or guardian. We do not ask anyone for personal information in order to play, and we do not knowingly collect it from children under 13.</p>
 <h2>If you email us</h2><p>We use your address and message only to reply and to fix the problem you describe. We do not add you to a mailing list or sell your details.</p>
 <h2>Links to other sites</h2><p>Some links and ads lead to other websites. Their own privacy policies apply there.</p>
 <h2>Changes and contact</h2><p>If this policy changes, the date at the top of the page will change too. For any privacy question, see the <a href="contact.html">contact page</a>.</p>`);

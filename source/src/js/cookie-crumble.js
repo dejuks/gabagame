@@ -3,12 +3,12 @@
   const cv = Play.canvas(W, H, 'Cookie Crumble: bounce the gumball off the rolling pin'), x = cv.x;
   // 1 plain, 2 iced (two hits), 3 chocolate (three hits), # baking tray (cannot break)
   const MAPS = [['11111111', '12222221', '11111111', '.111111.'], ['1.1.1.1.', '.2.2.2.2', '1.1.1.1.', '.2.2.2.2', '1.1.1.1.'], ['...11...', '..1221..', '.123321.', '12333321', '.122221.', '..1111..'], ['22222222', '#......#', '11111111', '2.2222.2', '11111111'], ['3..11..3', '.3.11.3.', '..3113..', '22222222', '..1111..', '.1.11.1.'], ['1#1111#1', '12222221', '1#2##2#1', '13333331', '11.11.11'], ['33333333', '2.2..2.2', '2222222.', '.2222222', '1.1..1.1', '11111111'], ['.33..33.', '3223322.', '32222223', '.322223.', '..3223..', '...33...']];
-  let bricks, balls, pad, pw, lives, level, score, state, drops, bits, wide, slow, combo;
+  let bricks, balls, pad, pw, lives, level, score, state, drops, bits, wide, slow, combo, extra;
   const base = () => Math.min(470, 300 + level * 14);
   function build() { const m = MAPS[(level - 1) % MAPS.length], up = Math.floor((level - 1) / MAPS.length); bricks = []; m.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') bricks.push({ x: OX + i * CW, y: OY + j * CH, k: c, hp: c === '#' ? Infinity : Math.min(3, +c + up), c: (i + j) % 3 }); })); }
   function serve() { balls = [{ x: pad, y: PY - 18, vx: 0, vy: 0, stuck: true }]; combo = 0; }
   const show = () => { stat('score', score); stat('level', level); stat('lives', lives); Play.best(score); };
-  function setup(l, s, n) { level = l; score = s; lives = n; pad = W / 2; pw = 96; wide = slow = 0; drops = []; bits = []; build(); serve(); state = 'run'; Play.hide(); show(); }
+  function setup(l, s, n) { level = l; score = s; lives = n; if (l === 1) extra = false; pad = W / 2; pw = 96; wide = slow = 0; drops = []; bits = []; build(); serve(); state = 'run'; Play.hide(); show(); }
   function launch() { if (state !== 'run' || Play.open) return; for (const b of balls) if (b.stuck) { b.stuck = false; const a = -1.57 + (Math.random() - .5) * .7; b.vx = Math.cos(a) * base(); b.vy = Math.sin(a) * base(); sfx('tap'); } }
   function crumb(b, n) { for (let i = 0; i < n; i++) bits.push({ x: b.x + CW / 2, y: b.y + CH / 2, a: Math.random() * 240 - 120, b: -Math.random() * 170, t: .7, c: b.hp > 2 ? '#5a2e18' : '#d99a55' }); }
   function hit(b) {
@@ -32,7 +32,7 @@
     bricks = bricks.filter(b => !b.gone); balls = balls.filter(b => b.y < H + 20);
     drops = drops.filter(d => { d.y += 150 * dt; if (d.y > PY - 18 && d.y < PY + 22 && Math.abs(d.x - pad) < pw / 2 + 14) { power(d.k); return false; } return d.y < H + 20; });
     if (!bricks.some(b => b.k !== '#')) { state = 'won'; score += 100; show(); sfx('win'); const l = level; setTimeout(() => state === 'won' && Play.message('Tray cleared!', `Batch ${l} is nothing but crumbs. Your score is ${score}.`, 'Next batch', () => setup(l + 1, score, lives)), 600); }
-    else if (!balls.length) { lives--; show(); if (lives) { sfx('bad'); serve(); } else { state = 'over'; sfx('lose'); setTimeout(() => state === 'over' && Play.message('All out of gumballs', `You reached batch ${level} with ${score} points.`, 'Play again', () => setup(1, 0, 3)), 400); } }
+    else if (!balls.length) { lives--; show(); if (lives) { sfx('bad'); serve(); } else { state = 'over'; sfx('lose'); setTimeout(() => state === 'over' && Play.message('All out of gumballs', `You reached batch ${level} with ${score} points.`, 'Play again', () => setup(1, 0, 3), extra ? {} : { reward: { label: 'one more life', give: () => { extra = true; lives = 1; drops = []; state = 'run'; serve(); show(); } } }), 400); } }
   }
   function cookie(b) {
     x.save(); x.translate(b.x + CW / 2, b.y + CH / 2); if (b.f > 0) x.scale(1.06, .92); const w = CW / 2 - 3, h = CH / 2 - 3;

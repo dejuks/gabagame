@@ -50,7 +50,7 @@ button,select{font:600 16px/1 var(--body);color:inherit}
 .poster:hover{transform:translateY(-5px)}
 .poster img{width:100%;height:210px;object-fit:cover}
 .poster div{padding:16px 18px 20px}.poster h3{font-size:25px}.poster p{margin:6px 0 0;font-size:16px;line-height:1.4}
-.posters .wide{grid-column:span 2}.wide [src*=burrow]{object-position:50% 88%}.wide [src*=lantern]{object-position:50% 56%}
+.posters .wide{grid-column:span 2}.wide [src*=burrow]{object-position:50% 88%}.wide [src*=lantern]{object-position:50% 56%}.posters.few .wide{grid-column:auto}
 .more .posters .wide{grid-column:auto}
 @media(max-width:1000px){.posters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.posters{gap:12px}.poster img{height:130px}.posters .wide img{height:190px}.poster div{padding:12px 13px 16px}.poster h3{font-size:20px}.poster p{font-size:14.5px}}
@@ -117,3 +117,20 @@ footer .wrap{grid-template-columns:1.1fr 2.6fr .7fr}footer ul{columns:3}@media(m
 .bay header p{max-width:24ch}
 
 .note.slim>div{padding:10px 16px;max-width:94%;border-radius:16px}.note.slim h2{font-size:22px}.note.slim p{margin:4px 0 9px;font-size:14.5px;line-height:1.3}.note.slim .go{min-height:44px;padding:8px 22px;font-size:17px}
+.note .extra{display:block;margin:14px auto 0;min-height:44px;padding:6px 18px;border-radius:14px;border:2px solid currentColor;background:none;color:inherit;font:600 16px/1.2 var(--body);cursor:pointer}.note button:disabled{opacity:.55;cursor:default}
+#stage>:not(.note){isolation:isolate}
+
+.pads{display:none;gap:8px;margin-top:10px}.pads button{flex:1;min-height:62px;border:0;border-radius:16px;background:var(--gp);color:inherit;font:800 20px/1 var(--body);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.pads button:active{background:var(--ga);color:var(--gt)}
+@media(pointer:coarse){.pads{display:flex}}
+
+/* night market and the filter by kind */
+.market{background:#1c1246}.market header{color:#fff3da}.market h2{max-width:13em;font-size:clamp(32px,4vw,56px)}.market header p{max-width:none}
+.stall{cursor:pointer}.stall .tag rect{fill:#fff3da}.stall text{fill:#2b1238;font:400 19px var(--head);text-anchor:middle}.stall:hover .tag rect,.stall:focus-visible .tag rect{fill:#ffc93c}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}.kinds[hidden]{display:none}
+.kinds button{min-height:44px;padding:0 17px;border:2px solid var(--plum);border-radius:22px;background:transparent;color:var(--ink);cursor:pointer}
+.kinds button:hover{background:#ffe9b0}.kinds [aria-pressed=true]{background:var(--plum);color:#fff3da}
+.shown{margin:16px 0 0;font-weight:600;min-height:1.6em}.posters [hidden]{display:none}
+@media(max-width:700px){.kinds{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,18px));padding:4px max(5vw,18px) 10px;scrollbar-width:thin}.kinds button{flex:none}}
+.pads:has(:nth-child(6)){flex-wrap:wrap}.pads:has(:nth-child(6)) button{flex:1 0 22%;min-height:56px}
+.stats:has(>:nth-child(5)) div{flex-basis:28%}
+#all{grid-auto-flow:dense}

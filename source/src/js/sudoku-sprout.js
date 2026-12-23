@@ -89,7 +89,7 @@
   Play.on('undo', () => { if (past.length && !S.done) { [S.val, S.notes] = JSON.parse(past.pop()); wrong.clear(); save(); draw(); } });
   Play.on('check', () => { wrong = new Set(S.val.map((v, i) => v && v !== S.sol[i] ? i : -1).filter(i => i >= 0)); say(wrong.size ? wrong.size + ' wrong' : 'No mistakes so far'); sfx(wrong.size ? 'bad' : 'good'); draw(); const b = $('check'); b.textContent = wrong.size ? wrong.size + ' wrong' : 'All good'; setTimeout(() => { b.textContent = 'Check'; }, 1600); });
   Play.on('hint', () => { if (S.done) return; if (S.given[sel] || S.val[sel] === S.sol[sel]) sel = S.val.findIndex((v, i) => v !== S.sol[i]); past.push(JSON.stringify([S.val, S.notes])); wrong.delete(sel); S.val[sel] = S.sol[sel]; S.notes[sel] = 0; PEERS[sel].forEach(j => { S.notes[j] &= ~(1 << S.sol[sel]); }); S.hints++; sfx('good'); finish(); });
-  setInterval(() => { if (!S.done && !document.hidden) { S.time++; stat('time', Play.clock(S.time)); if (S.time % 5 === 0) save(); } }, 1000);
+  setInterval(() => { if (!S.done && !document.hidden && !Play.paused) { S.time++; stat('time', Play.clock(S.time)); if (S.time % 5 === 0) save(); } }, 1000);
   const saved = store.get('game', null); if (saved?.val?.length === 81 && !saved.done) { S = saved; sel = S.val.indexOf(0); if (sel < 0) sel = 0; draw(); } else start('easy');
   window.game = { get s() { return S; }, solve, generate, pick: i => { sel = i; draw(); }, put };
 }

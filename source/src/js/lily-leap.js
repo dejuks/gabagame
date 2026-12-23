@@ -54,6 +54,6 @@
   cv.c.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'ready' && !Play.open) begin(); tx = cv.at(e).x; cv.c.setPointerCapture(e.pointerId); }); cv.c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || tx !== null) tx = cv.at(e).x; }); for (const n of ['pointerup', 'pointercancel']) cv.c.addEventListener(n, e => { if (e.pointerType !== 'mouse') tx = null; }); cv.c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tx = null; });
   Play.keys(k => { const d = Play.arrows[k]; if (d === 'left' || d === 'right') { key = d === 'left' ? -1 : 1; tx = null; return true; } if (k === ' ' || d === 'up') { if (state === 'ready') begin(); return true; } });
   addEventListener('keyup', e => { if (/Arrow(Left|Right)|^[ad]$/i.test(e.key)) key = 0; }); addEventListener('blur', () => { key = 0; });
-  Play.on('new', begin); Play.message('Ready to leap?', 'The frog jumps by itself. Slide your finger or mouse, or use the arrow keys, to steer.', 'Start', begin);
+  Play.on('new', begin); Play.message('Ready to leap?', 'The frog jumps by itself. Slide your finger or mouse, or use the arrow keys, to steer.', 'Start', begin, { ad: false });
   window.game = { get s() { return { fx, fy, vy, pads, state, score, cam }; }, set tx(v) { tx = v; }, tick, begin, padX, get clock() { return clock; } };
 }

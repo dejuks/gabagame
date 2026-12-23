@@ -45,7 +45,7 @@
   const mode = () => { marking = !marking; $('mark').setAttribute('aria-pressed', marking); };
   Play.keys(k => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (d) { const c = cur ?? id(cols >> 1, rows >> 1), a = Math.max(0, Math.min(cols - 1, c % cols + d[0])), b = Math.max(0, Math.min(rows - 1, Math.floor(c / cols) + d[1])); cur = id(a, b); say(`Row ${b + 1}, cell ${a + 1}: ${cells[cur].open ? cells[cur].n + ' nearby' : cells[cur].flag ? 'marked' : 'closed'}`); return true; } if ((k === 'Enter' || k === ' ') && cur !== null) { open(cur); return true; } if (k === 'f') { cur !== null ? flag(cur) : mode(); return true; } });
   Play.on('new', () => start()); Play.on('mark', mode); $('size').addEventListener('change', () => { store.set('size', $('size').value); $('size').blur(); start(); });
-  setInterval(() => { if (state === 'run' && !document.hidden) { time++; show(); } }, 1000);
+  setInterval(() => { if (state === 'run' && !document.hidden && !Play.paused) { time++; show(); } }, 1000);
   $('size').value = store.get('size', 'small'); start(); Play.loop((dt, t) => draw(t, dt));
   window.game = { get s() { return { cells, state, bees, cols, rows, flags }; }, open, flag, near, mid, start };
 }

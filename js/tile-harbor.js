@@ -27,7 +27,7 @@
   const sea = document.createElement('div'); sea.id = 'sea';
   sea.innerHTML = '<svg class="bg" viewBox="0 0 76 97" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h76v97H0z" fill="#8fd6e8"/><path d="M0 18q10-5 19 0t19 0 19 0 19 0v79H0z" fill="#5bb8d6"/><path d="M0 40q10-5 19 0t19 0 19 0 19 0v57H0z" fill="#3a9dc4"/><path d="M0 63q10-5 19 0t19 0 19 0 19 0v34H0z" fill="#2580ad"/></svg><div class="dock">' + '<i></i>'.repeat(7) + '</div>';
   stage.prepend(sea);
-  let tiles, dock, level, past, over, shuffles;
+  let tiles, dock, level, past, over, shuffles, extra;
   const free = (t, set = tiles) => !set.some(o => o.on && o.z > t.z && Math.abs(o.x - t.x) < 1 && Math.abs(o.y - t.y) < 1);
   // Lays out mirrored layers, then hands out pictures three at a time to tiles that can be reached in that order.
   function build(l) {
@@ -45,7 +45,7 @@
   }
   function open(l) {
     level = l; store.set('level', l); if (l > store.get('best', 1)) store.set('best', l); Play.hide(); sea.querySelectorAll('.tile').forEach(e => e.remove());
-    tiles = build(l); dock = []; past = []; over = false; shuffles = 2;
+    tiles = build(l); dock = []; past = []; over = false; extra = false; shuffles = 2;
     for (const t of tiles) { const e = document.createElement('button'); e.type = 'button'; e.className = 'tile'; e.dataset.i = t.i; t.el = e; sea.append(e); } draw();
   }
   function draw() {
@@ -63,7 +63,7 @@
     const same = dock.filter(d => d.k === t.k);
     if (same.length === 3) { draw(); past = []; dock = dock.filter(d => d.k !== t.k); sfx('good'); say('Matched three: ' + t.k); setTimeout(draw, 230); }
     if (!tiles.some(q => q.on) && !dock.length) { over = true; sfx('win'); setTimeout(() => over && Play.message('Harbor cleared!', `Every tile on level ${level} is matched.`, 'Next level', () => open(level + 1)), 600); }
-    else if (dock.length >= DOCK) { over = true; sfx('lose'); setTimeout(() => over && Play.message('The dock is full', 'All seven berths are taken and nothing matches.', 'Try again', () => open(level)), 450); }
+    else if (dock.length >= DOCK) { over = true; sfx('lose'); setTimeout(() => over && Play.message('The dock is full', 'All seven berths are taken and nothing matches.', 'Try again', () => open(level), extra ? {} : { reward: { label: 'three tiles back', give: () => { extra = true; over = false; past = []; dock.splice(-3).forEach(t => { t.on = true; }); draw(); } } }), 450); }
     if (same.length !== 3) draw();
   }
   sea.addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) pick(tiles[+b.dataset.i]); });

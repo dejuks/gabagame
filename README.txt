@@ -1,8 +1,25 @@
-PLAYACRE WEBSITE
+PLAYACRE
 
-website/  The finished site. Upload everything inside it to your web host.
-source/   The files used to build it.
+A website with 35 original browser games, each on its own page.
+The finished site is in this folder. Open index.html, or upload everything except source/ to a web host.
+The files used to build the site are in source/.
 
-Before launch, edit source/site.config.mjs (site address, contact email, AdSense ID),
-then run "node build.mjs" in source/. It writes the updated site to source/dist/.
-Game text is in content.mjs (games 1 to 10) and content2.mjs (11 to 20), artwork in art.mjs and art2.mjs, games in src/js/, design in src/css/.
+CHANGING THE SITE
+The site address, contact email and AdSense ID are set in source/site.config.mjs.
+Edit that file, run "node build.mjs" in source/ (Node 20.11 or newer), then copy everything from source/dist/ over this folder.
+Do not edit the .html files directly, because the next build replaces them.
+
+ADSENSE
+The AdSense code is in the header of every page. ads.txt names the same account.
+ads.txt must be reachable at the top of your main domain, for example https://yourdomain.com/ads.txt.
+
+ADS BETWEEN ROUNDS
+All 35 games are ready for Google's H5 Games Ads. They are switched off with h5Ads: 'off'.
+After Google approves H5 Games Ads for the account, set h5Ads: 'on', build again and upload.
+h5Ads: 'test' shows Google's sample ads. Do not leave a public site on 'test'.
+
+WHERE THINGS ARE
+Game text:  source/content.mjs (games 1 to 10), content2.mjs (11 to 20), content3.mjs (21 to 35 and the game categories)
+Artwork:    source/art.mjs, art2.mjs, art3.mjs
+Games:      source/src/js/
+Design:     source/src/css/site.css

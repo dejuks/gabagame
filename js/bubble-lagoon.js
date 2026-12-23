@@ -2,14 +2,14 @@
   const { $, store, sfx, stat } = Play, R = 20, W = 480, H = 680, RH = R * 1.732, SX = W / 2, SY = H - 56, MAXR = 16;
   const cv = Play.canvas(W, H, 'Bubble Lagoon: aim bubbles at the cluster above'), x = cv.x;
   const COL = [['#ff5a4d', '#ffb3a8', '#b32318'], ['#ffc928', '#fff0a8', '#c48a00'], ['#3fae5a', '#b0eaba', '#1d6e34'], ['#8a5be0', '#d4bfff', '#5630a0'], ['#2f8df0', '#b5dcff', '#1459a8'], ['#ff8ac2', '#ffd9ec', '#c44a86']];
-  let grid, par, level, score, shot, cur, next, angle = -Math.PI / 2, fall, pops, miss, state, aiming = false, undoSwap;
+  let grid, par, level, score, shot, cur, next, angle = -Math.PI / 2, fall, pops, miss, state, aiming = false, undoSwap, extra;
   const cols = r => (r + par) % 2 ? 11 : 12, px = (r, c) => R + c * 2 * R + ((r + par) % 2 ? R : 0), py = r => R + r * RH;
   const colours = () => { const s = new Set(grid.flat().filter(v => v !== null)); return [...s]; };
   const pick = () => { const c = colours(); return c.length ? c[Math.floor(Math.random() * c.length)] : 0; };
   const kinds = () => Math.min(6, 3 + level), allowed = () => Math.max(3, 6 - Math.floor(level / 3));
   function newRow(r) { const a = []; for (let c = 0; c < cols(r); c++) a.push(c && Math.random() < .42 ? a[c - 1] : Math.floor(Math.random() * kinds())); return a; }
   function setup(l, s) {
-    level = l; score = s; par = 0; grid = []; const n = Math.min(9, 4 + l); for (let r = 0; r < n; r++) grid.push(newRow(r));
+    level = l; score = s; if (l === 1) extra = false; par = 0; grid = []; const n = Math.min(9, 4 + l); for (let r = 0; r < n; r++) grid.push(newRow(r));
     fall = []; pops = []; shot = null; miss = 0; cur = pick(); next = pick(); state = 'play'; Play.hide(); show();
   }
   const show = () => { stat('score', score); stat('level', level); stat('best', Play.best(score)); store.set('level', level); };
@@ -29,7 +29,7 @@
     } else { sfx('drop'); if (++miss >= allowed()) { miss = 0; par ^= 1; grid.unshift(null); grid[0] = newRow(0); } }
     while (grid.length && grid.at(-1).every(v => v === null)) grid.pop();
     if (!grid.length) { state = 'won'; score += 200; sfx('win'); setTimeout(() => state === 'won' && Play.message('Lagoon cleared!', `Level ${level} done. Your score is ${score}.`, 'Level ' + (level + 1), () => setup(level + 1, score)), 700); }
-    else if (grid.length > MAXR) { state = 'lost'; sfx('lose'); Play.message('The lagoon is full', `You reached level ${level} with ${score} points.`, 'Play again', () => setup(1, 0)); }
+    else if (grid.length > MAXR) { state = 'lost'; sfx('lose'); Play.message('The lagoon is full', `You reached level ${level} with ${score} points.`, 'Play again', () => setup(1, 0), extra ? {} : { reward: { label: 'clear four rows', give: () => { extra = true; grid = grid.slice(0, -4); miss = 0; cur = pick(); next = pick(); state = 'play'; show(); } } }); }
     else { const c = colours(); if (!c.includes(cur)) cur = pick(); if (!c.includes(next)) next = pick(); }
     show();
   }

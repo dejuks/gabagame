@@ -96,7 +96,7 @@
   Play.on('hint', () => { tip = hint(); render(); say(tip === null ? 'No moves found' : S.s.includes(tip) ? 'Try drawing a card' : 'Try moving the ' + els[tip].getAttribute('aria-label')); setTimeout(() => { tip = null; render(); }, 1800); });
   Play.on('auto', () => { const step = () => { for (let k = 0; k < 7; k++) { const c = S.t[k].at(-1); if (c !== undefined && okF(c, suit(c))) { go(find(c), 'f', suit(c)); if (!S.won) setTimeout(step, 90); return; } } }; step(); });
   $('draw').addEventListener('change', start);
-  setInterval(() => { if (!S.won && !document.hidden && S.n) { S.time++; stat('time', Play.clock(S.time)); if (S.time % 5 === 0) save(); } }, 1000);
+  setInterval(() => { if (!S.won && !document.hidden && !Play.paused && S.n) { S.time++; stat('time', Play.clock(S.time)); if (S.time % 5 === 0) save(); } }, 1000);
   new ResizeObserver(render).observe(lawn);
   const saved = store.get('game', null); if (saved?.t?.length === 7) { S = saved; render(); } else start();
   window.game = { get s() { return S; }, set s(v) { S = v; render(); }, find, go, deal, hint, auto, suit, rank };

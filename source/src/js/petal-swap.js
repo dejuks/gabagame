@@ -9,7 +9,7 @@
     const dark = ['#c22a44', '#cfc4e6', '#5a30a8', '#d97f0a', '#1f64b0', '#d0519f'][i], g = [[13, 8.5, 11], [15, 4.6, 9], [0, 15, 25], [16, 4, 8], [13, 7, 10.5], [0, 12, 27]][i];
     q.save(); q.translate(0, 2); petals(...g, dark); q.restore(); petals(...g, a); if (i === 2) { petals(0, 7, 16, '#b796f5'); } q.fillStyle = b; q.beginPath(); q.arc(0, 0, i === 3 ? 10.5 : i === 1 ? 8 : 6.5, 0, 7); q.fill(); q.fillStyle = '#ffffff70'; q.beginPath(); q.arc(-2, -2, 2.4, 0, 7); q.fill(); return c;
   });
-  let G, level, score, goal, moves, sel, phase, drag, fx, tip, timer, combo, cursor = null;
+  let G, level, score, goal, moves, sel, phase, drag, fx, tip, timer, combo, cursor = null, extra;
   const at = (c, r) => c >= 0 && r >= 0 && c < N && r < N ? G[r * N + c] : null, kinds = () => level < 3 ? 5 : 6;
   const piece = (k, c, r) => ({ k, x: c, y: r, s: 1, sp: '' });
   function runs(g = G) {
@@ -19,7 +19,7 @@
   function findMove() { const ok = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [a, b] of [[1, 0], [0, 1]]) { const p = c + a, q = r + b; if (p >= N || q >= N) continue; const i = r * N + c, j = q * N + p; if (G[i].sp === 'sun' || G[j].sp === 'sun') { ok.push([i, j, 9]); continue; } swapIn(G, i, j); const m = runs(); swapIn(G, i, j); if (m.length) ok.push([i, j, Math.max(...m.map(t => t.cells.length))]); } return ok.sort((a, b) => b[2] - a[2])[0] || null; }
   function fill() { do { G = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { let k; do k = Math.floor(Math.random() * kinds()); while (c > 1 && G[r * N + c - 1].k === k && G[r * N + c - 2].k === k || r > 1 && G[(r - 1) * N + c].k === k && G[(r - 2) * N + c].k === k); G.push(piece(k, c, r)); } } while (!findMove()); G.forEach(p => { p.y -= 9; }); }
   const show = () => { stat('score', score); stat('goal', goal); stat('moves', moves); $('new').textContent = 'Restart level ' + level; };
-  function open(l) { level = l; store.set('level', l); score = 0; goal = Math.min(3000, 1000 + l * 150); moves = 22; sel = null; drag = null; fx = []; tip = null; combo = 0; phase = 'fall'; fill(); Play.hide(); show(); }
+  function open(l) { level = l; store.set('level', l); score = 0; extra = false; goal = Math.min(3000, 1000 + l * 150); moves = 22; sel = null; drag = null; fx = []; tip = null; combo = 0; phase = 'fall'; fill(); Play.hide(); show(); }
   function attempt(i, j) {
     if (phase !== 'idle' || Play.open) return; const a = G[i], b = G[j]; sel = null; tip = null; swapIn(G, i, j); phase = 'swap'; combo = 0; moves--; sfx('move');
     if (a.sp === 'sun' || b.sp === 'sun') { const s = a.sp === 'sun' ? a : b, o = s === a ? b : a; timer = { t: .18, f: () => { const kill = new Set(G.map((p, q) => p === s || o.sp === 'sun' || p.k === o.k ? q : -1).filter(q => q >= 0)); burst(kill); } }; show(); return; }
@@ -42,7 +42,7 @@
   function collapse() { for (let c = 0; c < N; c++) { let w = N - 1; for (let r = N - 1; r >= 0; r--) { const p = G[r * N + c]; if (p) { G[r * N + c] = null; G[w-- * N + c] = p; } } for (let k = 0; w >= 0; w--, k++) G[w * N + c] = piece(Math.floor(Math.random() * kinds()), c, -1 - k); } phase = 'fall'; }
   function settle() {
     if (score >= goal) { phase = 'over'; const l = level; sfx('win'); if (l + 1 > store.get('level', 1)) store.set('level', l + 1); setTimeout(() => phase === 'over' && Play.message('In full bloom!', `Level ${l} done with ${moves} ${moves === 1 ? 'move' : 'moves'} to spare.`, 'Next level', () => open(l + 1)), 450); return; }
-    if (moves <= 0) { phase = 'over'; sfx('lose'); setTimeout(() => phase === 'over' && Play.message('Out of moves', `You reached ${score} of ${goal} points.`, 'Try again', () => open(level)), 450); return; }
+    if (moves <= 0) { phase = 'over'; sfx('lose'); setTimeout(() => phase === 'over' && Play.message('Out of moves', `You reached ${score} of ${goal} points.`, 'Try again', () => open(level), extra ? {} : { reward: { label: 'five more moves', give: () => { extra = true; moves = 5; phase = 'fall'; show(); } } }), 450); return; }
     phase = 'idle'; if (!findMove()) { say('No moves left, reshuffling'); fx.push({ s: 'Fresh flowers', x: 3.5, y: 3.5, t: 0 }); fill(); phase = 'fall'; }
   }
   function tick(dt) {

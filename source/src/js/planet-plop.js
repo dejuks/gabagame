@@ -23,11 +23,11 @@
     q.fillStyle = '#ff6a8a70'; for (const k of [-1, 1]) { q.beginPath(); q.arc(k * r * .46, r * .14, e * 1.1, 0, 7); q.fill(); } return c;
   });
   const stars = Array.from({ length: 60 }, () => [Math.random() * W, Math.random() * H, Math.random() * 2 + .6]);
-  let P, cur, next, px = W / 2, wait, score, state, fx, pops, over, top;
+  let P, cur, next, px = W / 2, wait, score, state, fx, pops, over, top, extra;
   const roll = () => Math.floor(Math.random() * 5);
   const body = (a, b, n) => ({ x: a, y: b, ox: a, oy: b, vx: 0, vy: 0, n, r: RAD[n], m: RAD[n] ** 2, a: 0, age: 0 });
   function show() { stat('score', score); Play.best(score); stat('top', NAME[top]); }
-  function start() { Play.hide(); P = []; fx = []; pops = []; cur = roll(); next = roll(); wait = 0; score = 0; over = 0; top = 0; state = 'run'; show(); }
+  function start() { Play.hide(); P = []; extra = false; fx = []; pops = []; cur = roll(); next = roll(); wait = 0; score = 0; over = 0; top = 0; state = 'run'; show(); }
   const clamp = v => Math.max(L + RAD[cur] + 1, Math.min(RT - RAD[cur] - 1, v));
   function drop() {
     if (state !== 'run' || wait > 0 || Play.open) return;
@@ -74,7 +74,7 @@
   function tick(dt) {
     for (let i = 0; i < 4; i++) sub(dt / 4); wait -= dt; px = clamp(px + key.l * 330 * dt);
     over = P.some(p => p.age > 1.4 && p.y - p.r < TOP && Math.abs(p.vy) < 90) ? over + dt : 0;
-    if (over > 1.6) { state = 'over'; sfx('lose'); setTimeout(() => state === 'over' && Play.message('The box is full', `You scored ${score}. Your biggest body was ${NAME[top] === 'Sun' ? 'the Sun' : NAME[top]}.`, 'Play again', start), 500); }
+    if (over > 1.6) { state = 'over'; sfx('lose'); setTimeout(() => state === 'over' && Play.message('The box is full', `You scored ${score}. Your biggest body was ${NAME[top] === 'Sun' ? 'the Sun' : NAME[top]}.`, 'Play again', start, extra ? {} : { reward: { label: 'clear the top half', give: () => { extra = true; P = P.filter(p => p.y > (TOP + FL) / 2); over = 0; wait = 0; state = 'run'; } } }), 500); }
   }
   Play.loop((dt, t) => {
     if (state === 'run' && dt) tick(dt);

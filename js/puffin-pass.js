@@ -52,6 +52,6 @@
   Play.loop((dt, t) => { if (state === 'run') tick(dt); else if (state === 'ready') y = 270 + Math.sin(t * 3) * 8; else if (y < SEA + 10) { v += 1250 * dt; y += v * dt; } shake -= dt; bits = bits.filter(b => { b.b += 500 * dt; b.x += b.a * dt; b.y += b.b * dt; return (b.t -= dt) > 0; }); draw(t); });
   cv.c.addEventListener('pointerdown', e => { e.preventDefault(); up(); });
   Play.keys((k, e) => { if (k === ' ' || k === 'ArrowUp' || k === 'Enter') { if (!e.repeat) up(); return true; } });
-  Play.on('new', begin); Play.message('Ready to fly?', 'Tap, click or press space to flap. Glide through the gaps and scoop up fish.', 'Start', begin);
+  Play.on('new', begin); Play.message('Ready to fly?', 'Tap, click or press space to flap. Glide through the gaps and scoop up fish.', 'Start', begin, { ad: false });
   window.game = { get s() { return { y, v, gates, score, state }; }, up, tick, begin, gy };
 }

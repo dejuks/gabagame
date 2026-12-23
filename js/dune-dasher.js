@@ -56,6 +56,6 @@
   cv.c.addEventListener('pointermove', e => { if (sy !== null && e.clientY - sy > 24) slide(true); }); for (const n of ['pointerup', 'pointercancel']) cv.c.addEventListener(n, () => { sy = null; release(); slide(false); });
   Play.keys((k, e) => { if (k === ' ' || k === 'ArrowUp' || k === 'w') { if (!e.repeat) jump(); return true; } if (k === 'ArrowDown' || k === 's') { if (!e.repeat) slide(true); return true; } });
   addEventListener('keyup', e => { if (/^( |ArrowUp|w)$/i.test(e.key)) release(); if (/^(ArrowDown|s)$/i.test(e.key)) slide(false); }); addEventListener('blur', () => slide(false));
-  Play.on('new', begin); Play.message('Ready to run?', 'Tap to jump and hold to jump higher. Press the left side, or the down arrow, to duck.', 'Start', begin);
+  Play.on('new', begin); Play.message('Ready to run?', 'Tap to jump and hold to jump higher. Press the left side, or the down arrow, to duck.', 'Start', begin, { ad: false });
   window.game = { get s() { return { y, obs, dist, state, got, air, speed: speed() }; }, jump, slide, release, tick, begin, PX };
 }

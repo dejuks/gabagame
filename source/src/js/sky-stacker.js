@@ -47,6 +47,6 @@
   });
   cv.c.addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
   Play.keys((k, e) => { if (k === ' ' || k === 'Enter' || k === 'ArrowDown') { if (!e.repeat) drop(); return true; } });
-  Play.on('new', begin); Play.message('Ready to build?', 'Tap, click or press space to drop each floor on the one below.', 'Start', begin);
+  Play.on('new', begin); Play.message('Ready to build?', 'Tap, click or press space to drop each floor on the one below.', 'Start', begin, { ad: false });
   window.game = { get s() { return { floors, mv, score, state, run }; }, drop, begin };
 }

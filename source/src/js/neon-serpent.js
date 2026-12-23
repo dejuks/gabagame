@@ -36,7 +36,7 @@
     stat('score', score); stat('length', body.length); showBest();
   }
   function end() { state = 'over'; sfx('lose'); burst(body[0], '#b6ff3c'); setTimeout(() => state === 'over' && Play.message('Tangled up', `You scored ${score} with a serpent ${body.length} squares long.`, 'Play again', begin), 600); }
-  function pause(f) { if (state === 'run' && f !== false) { state = 'pause'; $('pause').textContent = 'Resume'; Play.message('Paused', 'Take your time.', 'Resume', () => pause(false)); } else if (state === 'pause') { Play.hide(); state = 'run'; $('pause').textContent = 'Pause'; } }
+  function pause(f) { if (state === 'run' && f !== false) { state = 'pause'; $('pause').textContent = 'Resume'; Play.message('Paused', 'Take your time.', 'Resume', () => pause(false), { ad: false }); } else if (state === 'pause') { Play.hide(); state = 'run'; $('pause').textContent = 'Pause'; } }
   const P = (p, q, t) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 1 ? q : [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
   function path(pts) { x.beginPath(); let l = null; for (const p of pts) { const a = (p[0] + .5) * C, b = (p[1] + .5) * C; !l || Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) > 1.6 ? (x.moveTo(a, b), x.lineTo(a + .01, b)) : x.lineTo(a, b); l = p; } }
   function draw(t) {
@@ -68,7 +68,7 @@
   Play.on('new', begin); Play.on('pause', () => pause());
   $('walls').addEventListener('change', () => { store.set('walls', $('walls').value); $('walls').blur(); state = 'ready'; reset(); ready(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'run') pause(); });
-  const ready = () => Play.message('Ready?', 'Swipe or use the arrow keys to steer. Eat the pink lights and avoid your own tail.', 'Start', begin);
+  const ready = () => Play.message('Ready?', 'Swipe or use the arrow keys to steer. Eat the pink lights and avoid your own tail.', 'Start', begin, { ad: false });
   ready();
   window.game = { get s() { return { body, food, score, state, dir }; }, turn, begin };
 }
