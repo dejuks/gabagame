@@ -1,6 +1,6 @@
 @font-face{font-family:"Bagel Fat One";src:url(../fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:light;--ink:#2b1238;--paper:#fffaf0;--sun:#ffc93c;--plum:#2b1238;--red:#e63b23;--teal:#0b6b6b;--head:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;--body:Figtree,system-ui,sans-serif}
+:root{color-scheme:light;--ink:#2b1238;--paper:#fffaf0;--sun:#ffc93c;--plum:#2b1238;--red:#d2321b;--teal:#0b6b6b;--head:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;--body:Figtree,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);overflow-x:clip}
@@ -124,7 +124,8 @@ footer .wrap{grid-template-columns:1.1fr 2.6fr .7fr}footer ul{columns:3}@media(m
 @media(pointer:coarse){.pads{display:flex}}
 
 /* night market and the filter by kind */
-.market{background:#1c1246}.market header{color:#fff3da}.market h2{max-width:13em;font-size:clamp(32px,4vw,56px)}.market header p{max-width:none}
+.market{background:#1c1246}.market header{position:static;padding-bottom:12px;color:#fff3da}.market>svg{-webkit-mask-image:linear-gradient(transparent,#000 90px);mask-image:linear-gradient(transparent,#000 90px)}
+@media(max-width:1130px){.market{overflow-x:auto}.market header{position:sticky;left:0;width:100vw}.market>svg{width:1117px;max-width:none;height:600px}}.market h2{max-width:13em;font-size:clamp(32px,4vw,56px)}.market header p{max-width:none}
 .stall{cursor:pointer}.stall .tag rect{fill:#fff3da}.stall text{fill:#2b1238;font:400 19px var(--head);text-anchor:middle}.stall:hover .tag rect,.stall:focus-visible .tag rect{fill:#ffc93c}
 .kinds{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}.kinds[hidden]{display:none}
 .kinds button{min-height:44px;padding:0 17px;border:2px solid var(--plum);border-radius:22px;background:transparent;color:var(--ink);cursor:pointer}

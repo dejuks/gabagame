@@ -1,11 +1,13 @@
 // Builds the finished website into dist/. Needs only Node 20.11 or newer: node build.mjs
-import fs from 'node:fs'; import path from 'node:path';
+import { createHash } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path';
 import cfg from './site.config.mjs'; import { games as first } from './content.mjs'; import { games2 } from './content2.mjs'; import { games3, KINDS, cats } from './content3.mjs'; import { art as art1, hero } from './art.mjs'; import { art2, bay } from './art2.mjs'; import { art3, market } from './art3.mjs';
 const games = [...first, ...games2, ...games3], art = { ...art1, ...art2, ...art3 };
 const here = import.meta.dirname, preview = process.argv.includes('--preview'), out = path.join(here, preview ? 'preview' : 'dist');
 fs.rmSync(out, { recursive: true, force: true }); for (const d of ['css', 'js', 'fonts', 'art']) fs.mkdirSync(path.join(out, d), { recursive: true });
 for (const d of ['css', 'js', 'fonts']) for (const f of fs.readdirSync(path.join(here, 'src', d))) fs.copyFileSync(path.join(here, 'src', d, f), path.join(out, d, f));
 for (const [k, v] of Object.entries(art)) fs.writeFileSync(path.join(out, 'art', k + '.svg'), v);
+// ?v= changes whenever the file does, so a browser or host never pairs a new page with an old saved style or script
+const asset = f => preview ? f : `${f}?v=${createHash('sha256').update(fs.readFileSync(path.join(out, f))).digest('hex').slice(0, 8)}`;
 // The AdSense tag. Game pages also get Google's H5 Games Ads settings once cfg.h5Ads is 'on' or 'test'.
 const h5 = !preview && cfg.adsenseClient && /^(on|test)$/.test(cfg.h5Ads);
 function adTag(game) {
@@ -17,7 +19,7 @@ const N = cfg.name, base = cfg.url.replace(/\/$/, ''), esc = s => s.replace(/&/g
 const mark = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ffc93c"/><circle cx="27" cy="13" r="6" fill="#e63b23"/><path d="M0 26q12-10 22-3t18-3v9a11 11 0 0 1-11 11H11A11 11 0 0 1 0 29z" fill="#2f7a3a"/></svg>';
 const icon = mark.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); fs.writeFileSync(path.join(out, 'favicon.svg'), icon);
 const pages = [['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy'], ['terms', 'Terms']];
-const poster = g => `<li${g.wide ? ' class="wide"' : ''} data-cats="${cats[g.slug]}"><a class="poster" href="${g.slug}.html" style="--g:${g.c.g};--gi:${g.c.gi}"><img src="art/${g.slug}.svg" alt="" width="400" height="300" loading="lazy"><div><h3>${g.name}</h3><p>${g.line}</p></div></a></li>`;
+const poster = g => `<li${g.wide ? ' class="wide"' : ''} data-cats="${cats[g.slug]}"><a class="poster" href="${g.slug}.html" style="--g:${g.c.g};--gi:${g.c.gi}"><img src="${asset(`art/${g.slug}.svg`)}" alt="" width="400" height="300" loading="lazy"><div><h3>${g.name}</h3><p>${g.line}</p></div></a></li>`;
 const link = (s, t, here) => `<a href="${s}.html"${s === here ? ' aria-current="page"' : ''}>${t}</a>`;
 function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {}) {
   const u = base && `${base}/${slug === 'index' ? '' : slug + '.html'}`;
@@ -34,19 +36,19 @@ function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {})
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">${adTag(game)}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+<link rel="stylesheet" href="${asset('css/site.css')}">${adTag(game)}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head>
 <body${game ? ` data-game="${game.slug}"${h5 ? ' data-ads' : ''} style="--g:${game.c.g};--gi:${game.c.gi};--gp:${game.c.gp};--gl:${game.c.gl};--ga:${game.c.ga};--gt:${game.c.gt};--gv:${game.c.gv}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="top"><div class="wrap"><a class="logo" href="index.html">${mark}${N}</a><nav aria-label="Main">${link('about', 'About', slug)}${link('contact', 'Contact', slug)}</nav><button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">All games</button></div>
-<div id="menu" hidden><ul>${games.map(g => `<li><a href="${g.slug}.html"><img src="art/${g.slug}.svg" alt="" width="58" height="44" loading="lazy">${g.name}</a></li>`).join('')}</ul><ul class="pages"><li><a href="index.html">Home</a></li>${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></div></div>
+<div id="menu" hidden><ul>${games.map(g => `<li><a href="${g.slug}.html"><img src="${asset(`art/${g.slug}.svg`)}" alt="" width="58" height="44" loading="lazy">${g.name}</a></li>`).join('')}</ul><ul class="pages"><li><a href="index.html">Home</a></li>${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></div></div>
 <main id="main">
 ${body}
 </main>
 <footer><div class="wrap"><div><a class="logo" href="index.html">${mark}${N}</a><p>Thirty-five free games that run in your browser. No download and no account.</p></div>
 <nav aria-label="Games"><ul>${games.map(g => `<li>${link(g.slug, g.name, slug)}</li>`).join('')}</ul></nav>
 <nav aria-label="Site"><ul class="one">${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></nav></div></footer>
-<script src="js/menu.js"></script>${scripts}
+<script src="${asset('js/menu.js')}"></script>${scripts}
 </body>
 </html>
 `);
@@ -67,7 +69,7 @@ page('index', `${N}: 35 free browser games to play online`, 'Play 35 free browse
 <div><h3>Your progress stays with you</h3><p>Best scores, levels and unfinished games are kept in your own browser. There is no account, so clearing your browser data also clears your scores.</p></div>
 <div><h3>Made to be readable</h3><p>Bubbles, liquids and tiles carry symbols as well as colors. Moving effects are reduced if your device asks for less motion.</p></div>
 <div><h3>A guide for every game</h3><p>Under each game you will find the full rules, how scoring works, four practical tips and answers to common questions.</p></div></div></div></section>`,
-{ scripts: '\n<script src="js/kinds.js"></script>', ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: N, ...(base && { url: base + '/' }) } });
+{ scripts: `\n<script src="${asset('js/kinds.js')}"></script>`, ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: N, ...(base && { url: base + '/' }) } });
 
 for (const g of games) {
   const more = games.slice(games.indexOf(g) + 1).concat(games).filter(x => x !== g).slice(0, 4);
@@ -84,9 +86,9 @@ for (const g of games) {
 <h2>${['sudoku-sprout', 'solitaire-meadow'].includes(g.slug) ? 'Time and results' : 'How scoring works'}</h2><p>${g.score}</p>
 <h2>Tips that help</h2>${g.tips.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('')}
 <h2>Questions and answers</h2>${g.faq.map(([q, p]) => `<details><summary>${q}</summary><p>${p}</p></details>`).join('')}
-</article><aside class="fact"><img src="art/${g.slug}.svg" alt="${g.name} illustration" width="400" height="300" loading="lazy"><dl><dt>Type</dt><dd>${g.type}</dd><dt>One game takes</dt><dd>${g.time}</dd><dt>Main skill</dt><dd>${g.skill}</dd><dt>Good for</dt><dd>${g.best}</dd></dl></aside></div></section>
+</article><aside class="fact"><img src="${asset(`art/${g.slug}.svg`)}" alt="${g.name} illustration" width="400" height="300" loading="lazy"><dl><dt>Type</dt><dd>${g.type}</dd><dt>One game takes</dt><dd>${g.time}</dd><dt>Main skill</dt><dd>${g.skill}</dd><dt>Good for</dt><dd>${g.best}</dd></dl></aside></div></section>
 <section class="band sun more"><div class="wrap"><h2>Play something else</h2><ul class="posters">${more.map(poster).join('')}</ul></div></section>`,
-  { game: g, scripts: `\n<script src="js/play.js"></script>${g.slug === 'word-lantern' ? '\n<script src="js/words.js"></script>' : ''}\n<script src="js/${g.slug}.js"></script>`,
+  { game: g, scripts: `\n<script src="${asset('js/play.js')}"></script>${g.slug === 'word-lantern' ? `\n<script src="${asset('js/words.js')}"></script>` : ''}\n<script src="${asset(`js/${g.slug}.js`)}"></script>`,
     ld: { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.name, description: g.meta, genre: g.type, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any', isAccessibleForFree: true, ...(base && { url: `${base}/${g.slug}.html`, image: `${base}/art/${g.slug}.svg` }) } });
 }
 
