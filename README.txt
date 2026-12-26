@@ -11,7 +11,7 @@ Do not edit the .html files directly, because the next build replaces them.
 
 ADSENSE
 The AdSense code is in the header of every page. ads.txt names the same account.
-ads.txt must be reachable at the top of your main domain, for example https://yourdomain.com/ads.txt.
+ads.txt must be reachable at the top of the main domain: https://gabacloud.com/ads.txt
 
 ADS BETWEEN ROUNDS
 All 51 games are ready for Google's H5 Games Ads. They are switched off with h5Ads: 'off'.
@@ -20,6 +20,13 @@ h5Ads: 'test' shows Google's sample ads. Do not leave a public site on 'test'.
 
 WHERE THINGS ARE
 Game text:  source/content.mjs (games 1 to 10), content2.mjs (11 to 20), content3.mjs (21 to 35 and most game categories), content4.mjs (36 to 51)
+Long guides with screenshots and test results (15 games):  source/guides.mjs, pictures in source/src/shots/
 Artwork:    source/art.mjs, art2.mjs, art3.mjs, art4.mjs
 Games:      source/src/js/
 Design:     source/src/css/site.css
+
+THE OLD ADDRESS
+playacre.gabacloud.com should send visitors to the main domain. Delete the old site files in the folder of that subdomain,
+then put a file named .htaccess there with this one line:
+Redirect 301 / https://gabacloud.com/
+Do not put that file in the folder of gabacloud.com itself.

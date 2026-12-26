@@ -1,10 +1,10 @@
 // Builds the finished website into dist/. Needs only Node 20.11 or newer: node build.mjs
 import { createHash } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path';
-import cfg from './site.config.mjs'; import { games as first } from './content.mjs'; import { games2 } from './content2.mjs'; import { games3, KINDS, cats } from './content3.mjs'; import { art as art1, hero } from './art.mjs'; import { art2, bay } from './art2.mjs'; import { art3, market } from './art3.mjs'; import { games4, cats4 } from './content4.mjs'; import { art4, fair } from './art4.mjs';
+import cfg from './site.config.mjs'; import { games as first } from './content.mjs'; import { games2 } from './content2.mjs'; import { games3, KINDS, cats } from './content3.mjs'; import { art as art1, hero } from './art.mjs'; import { art2, bay } from './art2.mjs'; import { art3, market } from './art3.mjs'; import { games4, cats4 } from './content4.mjs'; import { guides } from './guides.mjs'; import { art4, fair } from './art4.mjs';
 const games = [...first, ...games2, ...games3, ...games4], art = { ...art1, ...art2, ...art3, ...art4 };
 const here = import.meta.dirname, preview = process.argv.includes('--preview'), out = path.join(here, preview ? 'preview' : 'dist');
-fs.rmSync(out, { recursive: true, force: true }); for (const d of ['css', 'js', 'fonts', 'art']) fs.mkdirSync(path.join(out, d), { recursive: true });
-for (const d of ['css', 'js', 'fonts']) for (const f of fs.readdirSync(path.join(here, 'src', d))) fs.copyFileSync(path.join(here, 'src', d, f), path.join(out, d, f));
+fs.rmSync(out, { recursive: true, force: true }); for (const d of ['css', 'js', 'fonts', 'art', 'shots']) fs.mkdirSync(path.join(out, d), { recursive: true });
+for (const d of ['css', 'js', 'fonts', 'shots']) for (const f of fs.readdirSync(path.join(here, 'src', d))) fs.copyFileSync(path.join(here, 'src', d, f), path.join(out, d, f));
 for (const [k, v] of Object.entries(art)) fs.writeFileSync(path.join(out, 'art', k + '.svg'), v);
 // ?v= changes whenever the file does, so a browser or host never pairs a new page with an old saved style or script
 const asset = f => preview ? f : `${f}?v=${createHash('sha256').update(fs.readFileSync(path.join(out, f))).digest('hex').slice(0, 8)}`;
@@ -23,10 +23,12 @@ const pages = [['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy'
 const ALSO = { 'puffin-pass': 'bird flying', 'dune-dasher': 'run', 'cookie-crumble': 'bricks', 'petal-swap': 'flowers jewels', 'bee-careful': 'mines bees', 'lily-leap': 'frog jump', 'totem-four': 'connect two player', 'parking-pickle': 'cars parking', 'coral-coast-rally': 'cars race', 'egg-hill-express': 'truck cars', 'starling-squadron': 'planes space airplane', 'croc-keeper': 'football soccer goalkeeper', 'dumpling-dojo': 'fight karate', 'garden-garrison': 'plants', 'ember-caves': 'mouse treasure', 'acorn-alley': 'squirrel run', 'jelly-drift': 'jellyfish io', 'boba-boss': 'tea shop', 'flapjack-ferry': 'pancakes restaurant food', 'ribbon-boutique': 'fashion clothes', 'crayon-cove': 'colouring drawing painting', 'number-nest': 'maths numbers school', 'penguin-puck': '2 player ice', 'sky-stacker': 'blocks building', 'tile-harbor': 'mahjong', 'solitaire-meadow': 'cards patience klondike', 'pair-parade': 'cards matching', 'word-lantern': 'words letters spelling', 'color-pour-lab': 'colour liquid', 'planet-plop': 'space planets', 'merge-orchard': 'numbers fruit', 'sudoku-sprout': 'numbers', 'neon-serpent': 'worm', 'bubble-lagoon': 'bubbles balls', 'block-burrow': 'blocks falling', 'sleigh-bell-drop': 'santa presents winter xmas', 'quiltberry-blocks': 'blocks', 'catnip-pinball': 'cats ball', 'bus-stop-shuffle': 'color colour animals', 'flamingo-hoops': 'ball', 'cactus-moto-trials': 'bike motorcycle race', 'moo-beam': 'ufo space cows farm', 'sprinkle-street-cakes': 'food baking', 'thistle-chess': '2 player', 'turnip-tanks': '2 player tank war', 'owlwood-archery': 'bow arrow target', 'moonbeam-bowling': 'ball', 'otter-canoe-canyon': 'boat water', 'clover-checkers': 'draughts 2 player', 'beaver-ballpark': 'ball bat', 'foghorn-fleet': 'sea battle boats navy' };
 const kindName = Object.fromEntries(KINDS), kindsOf = g => (cats[g.slug] || cats4[g.slug]).split(' '), find = g => esc([g.name, g.type, ...kindsOf(g).map(k => kindName[k]), ALSO[g.slug] || ''].join(' ').toLowerCase());
 const lens = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M16 16l5 5M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg>';
+// The list in the menu is one shared file, so the 51 names are not repeated in the text of every page
+fs.writeFileSync(path.join(out, 'js', 'games.js'), `// Written by build.mjs: page, name, search words and picture of every game\nwindow.GAMES = ${JSON.stringify(games.map(g => [g.slug, g.name, find(g).replaceAll('&amp;', '&'), asset(`art/${g.slug}.svg`)]))};\n`);
 const field = (id, hint) => `<div class="find">${lens}<input id="${id}" type="search" placeholder="${hint}" aria-label="Search games" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div>`;
 const poster = g => `<li${g.wide ? ' class="wide"' : ''} data-cats="${kindsOf(g).join(' ')}" data-find="${find(g)}"><a class="poster" href="${g.slug}.html" style="--g:${g.c.g};--gi:${g.c.gi}"><img src="${asset(`art/${g.slug}.svg`)}" alt="" width="400" height="300" loading="lazy"><div><h3>${g.name}</h3><p>${g.line}</p></div></a></li>`;
 const link = (s, t, here) => `<a href="${s}.html"${s === here ? ' aria-current="page"' : ''}>${t}</a>`;
-function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {}) {
+function page(slug, title, desc, body, { game, scripts = '', ld, noindex, image } = {}) {
   const u = base && `${base}/${slug === 'index' ? '' : slug + '.html'}`;
   fs.writeFileSync(path.join(out, slug + '.html'), `<!DOCTYPE html>
 <html lang="en">
@@ -38,7 +40,7 @@ function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {})
 <meta name="theme-color" content="#2b1238">${noindex ? '\n<meta name="robots" content="noindex">' : ''}${u && !noindex ? `\n<link rel="canonical" href="${u}">\n<meta property="og:url" content="${u}">` : ''}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="website">${image && base ? `\n<meta property="og:image" content="${base}/${image}">` : ''}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${asset('css/site.css')}">${adTag(game)}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
@@ -46,13 +48,14 @@ function page(slug, title, desc, body, { game, scripts = '', ld, noindex } = {})
 <body${game ? ` data-game="${game.slug}"${h5 ? ' data-ads' : ''} style="--g:${game.c.g};--gi:${game.c.gi};--gp:${game.c.gp};--gl:${game.c.gl};--ga:${game.c.ga};--gt:${game.c.gt};--gv:${game.c.gv}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="top"><div class="wrap"><a class="logo" href="index.html">${mark}${N}</a><nav aria-label="Main">${link('about', 'About', slug)}${link('contact', 'Contact', slug)}</nav><button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">${lens}All games</button></div>
-<div id="menu" hidden>${field('menu-find', 'Search 51 games')}<p id="menu-none" role="status"></p><ul id="menu-list">${games.map(g => `<li data-find="${find(g)}"><a href="${g.slug}.html"><img src="${asset(`art/${g.slug}.svg`)}" alt="" width="58" height="44" loading="lazy">${g.name}</a></li>`).join('')}</ul><ul class="pages"><li><a href="index.html">Home</a></li>${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></div></div>
+<div id="menu" hidden>${field('menu-find', 'Search 51 games')}<p id="menu-none" role="status"></p><ul id="menu-list"></ul><ul class="pages"><li><a href="index.html">Home</a></li>${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></div></div>
 <main id="main">
 ${body}
 </main>
 <footer><div class="wrap"><div><a class="logo" href="index.html">${mark}${N}</a><p>Fifty-one free games that run in your browser. No download and no account.</p></div>
-<nav aria-label="Games"><ul>${games.map(g => `<li>${link(g.slug, g.name, slug)}</li>`).join('')}</ul></nav>
+<nav aria-label="Kinds of game"><ul><li><a href="index.html#games">All 51 games</a></li>${KINDS.filter(([, t]) => ['Puzzle', 'Board', 'Card', 'Racing', 'Sports', 'Strategy', 'Arcade'].includes(t)).map(([k, t]) => `<li><a href="index.html#kind-${k}">${t} games</a></li>`).join('')}</ul></nav>
 <nav aria-label="Site"><ul class="one">${pages.map(([s, t]) => `<li>${link(s, t, slug)}</li>`).join('')}</ul></nav></div></footer>
+<script src="${asset('js/games.js')}"></script>
 <script src="${asset('js/menu.js')}"></script>${scripts}
 </body>
 </html>
@@ -74,9 +77,12 @@ page('index', `${N}: 51 free browser games to play online`, 'Play 51 free browse
 <div><h3>Nothing to install</h3><p>Every game is a web page. It opens on phones, tablets and computers with a current browser, and works with touch, mouse or keyboard.</p></div>
 <div><h3>Your progress stays with you</h3><p>Best scores, levels and unfinished games are kept in your own browser. There is no account, so clearing your browser data also clears your scores.</p></div>
 <div><h3>Made to be readable</h3><p>Bubbles, liquids and tiles carry symbols as well as colors. Moving effects are reduced if your device asks for less motion.</p></div>
-<div><h3>A guide for every game</h3><p>Under each game you will find the full rules, how scoring works, four practical tips and answers to common questions.</p></div></div></div></section>`,
+<div><h3>A guide for every game</h3><p>Under each game you will find the full rules, how scoring works, four practical tips and answers to common questions. Some go further, with test results for <a href="sudoku-sprout.html">sudoku</a>, <a href="tile-harbor.html">tile matching</a> and <a href="moonbeam-bowling.html">bowling</a>, for example.</p></div></div></div></section>`,
 { scripts: `\n<script src="${asset('js/kinds.js')}"></script>`, ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: N, ...(base && { url: base + '/' }) } });
 
+// Fifteen games have a longer guide with a screenshot and measured numbers, see guides.mjs
+const jpg = f => { const b = fs.readFileSync(f); let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc2) i += 2 + b.readUInt16BE(i + 2); return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; };
+const shot = slug => { const f = `shots/${slug}.jpg`, [w, h] = jpg(path.join(out, f)), [alt, text] = guides[slug].shot; return `<figure${h > w * 1.1 ? ' class="tall"' : ''}><img src="${asset(f)}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy"><figcaption>${text}</figcaption></figure>`; };
 for (const g of games) {
   const more = games.slice(games.indexOf(g) + 1).concat(games).filter(x => x !== g).slice(0, 4);
   page(g.slug, `${g.name}: free ${g.type.toLowerCase()} online | ${N}`, g.meta, `
@@ -87,15 +93,15 @@ for (const g of games) {
 <div class="keys"><h2>Controls</h2><dl>${g.keys.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
 </div><noscript><p>This game needs JavaScript. Please turn it on in your browser settings.</p></noscript></section>
 <section class="band"><div class="guide"><article>
-<h2>About ${g.name}</h2>${g.intro.map(p => `<p>${p}</p>`).join('')}
-<h2>How to play</h2><ol>${g.how.map(p => `<li>${p}</li>`).join('')}</ol>
+<h2>About ${g.name}</h2>${g.intro.map(p => `<p>${p}</p>`).join('')}${guides[g.slug] ? shot(g.slug) : ''}
+<h2>How to play</h2><ol>${g.how.map(p => `<li>${p}</li>`).join('')}</ol>${guides[g.slug]?.html ?? ''}
 <h2>${['sudoku-sprout', 'solitaire-meadow'].includes(g.slug) ? 'Time and results' : 'How scoring works'}</h2><p>${g.score}</p>
 <h2>Tips that help</h2>${g.tips.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('')}
 <h2>Questions and answers</h2>${g.faq.map(([q, p]) => `<details><summary>${q}</summary><p>${p}</p></details>`).join('')}
 </article><aside class="fact"><img src="${asset(`art/${g.slug}.svg`)}" alt="${g.name} illustration" width="400" height="300" loading="lazy"><dl><dt>Type</dt><dd>${g.type}</dd><dt>One game takes</dt><dd>${g.time}</dd><dt>Main skill</dt><dd>${g.skill}</dd><dt>Good for</dt><dd>${g.best}</dd></dl></aside></div></section>
 <section class="band sun more"><div class="wrap"><h2>Play something else</h2><ul class="posters">${more.map(poster).join('')}</ul></div></section>`,
-  { game: g, scripts: `\n<script src="${asset('js/play.js')}"></script>${g.slug === 'word-lantern' ? `\n<script src="${asset('js/words.js')}"></script>` : ''}\n<script src="${asset(`js/${g.slug}.js`)}"></script>`,
-    ld: { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.name, description: g.meta, genre: g.type, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any', isAccessibleForFree: true, ...(base && { url: `${base}/${g.slug}.html`, image: `${base}/art/${g.slug}.svg` }) } });
+  { game: g, image: guides[g.slug] && `shots/${g.slug}.jpg`, scripts: `\n<script src="${asset('js/play.js')}"></script>${g.slug === 'word-lantern' ? `\n<script src="${asset('js/words.js')}"></script>` : ''}\n<script src="${asset(`js/${g.slug}.js`)}"></script>`,
+    ld: { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.name, description: g.meta, genre: g.type, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any', isAccessibleForFree: true, ...(base && { url: `${base}/${g.slug}.html`, image: guides[g.slug] ? `${base}/shots/${g.slug}.jpg` : `${base}/art/${g.slug}.svg` }) } });
 }
 
 const sheet = (slug, title, desc, lead, body, o) => page(slug, `${title} | ${N}`, desc, `<section class="titleband"><h1>${title}</h1><p>${lead}</p></section><section class="band"><div class="sheet">${body}</div></section>`, o);
@@ -104,6 +110,7 @@ sheet('about', `About ${N}`, `${N} is a small independent website with fifty-one
 <h2>What this site is</h2><p>${N} is a collection of fifty-one browser games. We wrote the code, drew the artwork and made the sounds for this site. None of the games are embedded from anywhere else.</p>
 <p>The kinds of game are familiar: chess, sudoku, solitaire, bowling, racing, platform jumping, tower defense. We chose them because they are easy to start and hard to finish with. Then we gave each one its own setting, from an orchard to a harbor.</p>
 <h2>How we make the games</h2><ul><li><b>Fair puzzles.</b> Each sudoku has exactly one solution. Each pouring level is solved by the computer before you see it, and each tile stack and parking lot is built so it can be cleared.</li><li><b>Quick to start.</b> The game is at the top of its page, with no sign-up in front of it.</li><li><b>Comfortable to play.</b> Games work with touch, mouse and keyboard where the game allows it. Colors are backed up with symbols.</li><li><b>Clear explanations.</b> Every page has the full rules, how the scoring works and tips you can use in your next game.</li></ul>
+<h2>Where the numbers in our guides come from</h2><p>Fifteen of the guides include tables and test results. We take them from the game itself: either from the rules in its code, or from running that code many times with a simple program at the controls. When a guide says that a level was cleared 88 times out of 100, that test was really run, in December 2026. If we change a game, we measure again.</p>
 <h2>How the site pays for itself</h2><p>The games are free. We plan to cover the running costs with advertising. Ads will be labeled and kept away from the game controls.${h5 ? ' Some games also show a full-screen ad between rounds, and a few offer an extra if you choose to watch one.' : ''} The <a href="privacy.html">privacy policy</a> explains what that means for your data.</p>
 <h2>Tell us what you think</h2><p>If something is broken or a rule is unclear, please <a href="contact.html">get in touch</a>.</p>`);
 sheet('contact', 'Contact us', `How to contact ${N} about a bug, a question about a game, privacy or advertising.`, 'Questions, bug reports and ideas are all welcome.', `

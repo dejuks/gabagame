@@ -8,9 +8,12 @@ window.findGames = (items, text) => {
   const exact = pick((w, h) => h.startsWith(w) || (w.length > 3 && w.endsWith('s') && h === w.slice(0, -1))); return exact.length ? exact : pick((w, h) => h.startsWith(w) || (w.length > 3 && h.length > 3 && near(w, h)));
 };
 {
-  const b = document.getElementById('menu-btn'), m = document.getElementById('menu'), f = document.getElementById('menu-find'), items = document.querySelectorAll('#menu-list > li'), none = document.getElementById('menu-none');
+  const b = document.getElementById('menu-btn'), m = document.getElementById('menu'), f = document.getElementById('menu-find'), list = document.getElementById('menu-list'), none = document.getElementById('menu-none');
+  let items = [];
+  // The games are added the first time the menu opens
+  const fill = () => { list.innerHTML = GAMES.map(([slug, , , art]) => `<li><a href="${slug}.html"><img src="${art}" alt="" width="58" height="44" loading="lazy"></a></li>`).join(''); items = [...list.children]; items.forEach((li, i) => { li.dataset.find = GAMES[i][2]; li.firstChild.append(GAMES[i][1]); }); };
   const filter = () => { const hit = new Set(findGames(items, f.value)); for (const li of items) li.hidden = !hit.has(li); none.textContent = !f.value.trim() ? '' : hit.size ? `${hit.size} ${hit.size === 1 ? 'game' : 'games'} found` : 'No game found. Try another word.'; };
-  const set = o => { m.hidden = !o; b.setAttribute('aria-expanded', o); if (!o) return; f.value = ''; filter(); m.scrollTop = 0; if (matchMedia('(hover:hover)').matches) f.focus(); };
+  const set = o => { m.hidden = !o; b.setAttribute('aria-expanded', o); if (!o) return; if (!items.length) fill(); f.value = ''; filter(); m.scrollTop = 0; if (matchMedia('(hover:hover)').matches) f.focus(); };
   b.addEventListener('click', () => set(m.hidden)); f.addEventListener('input', filter);
   // Letters typed here must not reach the game behind the menu. Enter opens the first game found.
   f.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter' && f.value.trim()) [...items].find(li => !li.hidden)?.querySelector('a').click(); });
