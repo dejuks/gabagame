@@ -1,6 +1,6 @@
-// Longer guides for fifteen games. The numbers come from the game code itself, or from test runs of it on 26 December 2026.
+// Longer guides for the first fifteen games, the other 36 are in guides2.mjs. The numbers come from the game code itself, or from test runs of it in December 2026.
 // Each entry: shot [alt text, caption] for src/shots/<slug>.jpg, and html that goes under "How to play".
-const table = (head, rows, cap) => `<div class="scroll" tabindex="0" role="region" aria-label="${cap}"><table><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, ...r]) => `<tr><th scope="row">${a}</th>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+export const table = (head, rows, cap) => `<div class="scroll" tabindex="0" role="region" aria-label="${cap}"><table><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([a, ...r]) => `<tr><th scope="row">${a}</th>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 export const guides = {
   'sudoku-sprout': {

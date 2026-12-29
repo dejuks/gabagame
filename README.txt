@@ -20,7 +20,7 @@ h5Ads: 'test' shows Google's sample ads. Do not leave a public site on 'test'.
 
 WHERE THINGS ARE
 Game text:  source/content.mjs (games 1 to 10), content2.mjs (11 to 20), content3.mjs (21 to 35 and most game categories), content4.mjs (36 to 51)
-Long guides with screenshots and test results (15 games):  source/guides.mjs, pictures in source/src/shots/
+Long guides with screenshots and test results:  source/guides.mjs and guides2.mjs, pictures in source/src/shots/
 Artwork:    source/art.mjs, art2.mjs, art3.mjs, art4.mjs
 Games:      source/src/js/
 Design:     source/src/css/site.css
