@@ -31,6 +31,11 @@ const Play = (() => {
       }
     } catch {}
   }
+  // For the 3D games, which build their own sounds: runs fn(audio context, time) only while sound is on.
+  function audio(fn) {
+    if (!sound || paused) return;
+    try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); fn(ac, ac.currentTime); } catch {}
+  }
   const sb = $('sound');
   const paintSound = () => { sb.textContent = sound ? 'Sound on' : 'Sound off'; };
   sb.addEventListener('click', () => { sound = !sound; try { localStorage.setItem('sound', sound ? 'on' : 'off'); } catch {} paintSound(); sfx('tap'); if (ads) adConfig({ sound: sound ? 'on' : 'off' }); });
@@ -153,7 +158,7 @@ const Play = (() => {
   };
   // Held controls. map: key to name. pads: [name, label, spoken name] buttons shown on touch screens.
   function hold(map, pads = [], down = () => {}) {
-    const h = {}, press = n => { if (h[n]) return; h[n] = true; down(n); }, clear = () => { for (const k in h) h[k] = false; };
+    const h = {}, press = n => { if (h[n]) return; h[n] = true; down(n); }, clear = () => { for (const k in h) if (k !== 'clear') h[k] = false; };
     keys((k, e) => { const n = map[k]; if (!n) return false; if (!e.repeat) press(n); return true; });
     addEventListener('keyup', e => { const n = map[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (n) h[n] = false; }); addEventListener('blur', clear);
     if (pads.length) {
@@ -175,5 +180,5 @@ const Play = (() => {
   function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(a, r = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  return { $, stage, reduced, store, sfx, message, hide, say, stat, canvas, loop, keys, swipe, pen, hold, arrows, on, best, rng, shuffle, clock, get open() { return !!note; }, get paused() { return paused; } };
+  return { $, stage, reduced, store, sfx, audio, message, hide, say, stat, canvas, loop, keys, swipe, pen, hold, arrows, on, best, rng, shuffle, clock, get open() { return !!note; }, get paused() { return paused; }, get loud() { return sound && !paused; } };
 })();
